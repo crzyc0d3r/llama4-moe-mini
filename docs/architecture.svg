@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="995" height="1188" viewBox="0 0 995 1188" role="img" aria-labelledby="title description">
+  <title id="title">A Llama 4–style mixture of experts in NumPy · Architecture and data flow</title>
+  <desc id="description">char ids → embedding. embedding → block x N. RMSNorm → multi-head causal attention RoPE on Q and K. multi-head causal attention RoPE on Q and K → + residual. + residual → RMSNorm. RMSNorm → MoE feed-forward. linear router softmax, top-2, renormalize → experts 1..E SwiGLU. shared expert always on → weighted sum. experts 1..E SwiGLU → weighted sum. MoE feed-forward → + residual. block x N → final RMSNorm. final RMSNorm → LM head. LM head → next-char logits. next-char logits → generation (softmax(z/T), sample).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-filter" class="glyph"><path d="M4 7h40L29 25v13l-10 5V25ZM12 16h24"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="993" height="1186" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="196" y="8" width="489" height="970" rx="17"/>
+    <rect class="panel" x="216" y="316" width="263" height="542.01" rx="17"/>
+    <g class="gray"><path d="M88,268.77 C88,299.35 88,345.01 88,379.35" class="edge-bg"/><path d="M88,268.77 C88,299.35 88,345.01 88,379.35" class="edge"/><polygon class="arrow" points="91.6,379.06 88,389.36 84.39,379.06"/></g>
+    <g class="gray"><path d="M120.03,461.91 C137.84,480.48 161.41,505.06 186.38,531.1" class="edge-bg"/><path d="M120.03,461.91 C137.84,480.48 161.41,505.06 186.38,531.1" class="edge"/><polygon class="arrow" points="188.75,528.37 193.28,538.3 183.55,533.36"/></g>
+    <g class="gray"><path d="M550,138.43 C550,148.37 550,159.59 550,170.75" class="edge-bg"/><path d="M550,138.43 C550,148.37 550,159.59 550,170.75" class="edge"/><polygon class="arrow" points="553.6,170.52 550,180.82 546.39,170.52"/></g>
+    <g class="gray"><path d="M557.9,284.19 C562.64,313.41 568.65,350.39 573.34,379.33" class="edge-bg"/><path d="M557.9,284.19 C562.64,313.41 568.65,350.39 573.34,379.33" class="edge"/><polygon class="arrow" points="576.88,378.61 574.97,389.35 569.76,379.76"/></g>
+    <g class="gray"><path d="M581.25,461.94 C581.37,477.55 581.51,496.42 581.64,513.48" class="edge-bg"/><path d="M581.25,461.94 C581.37,477.55 581.51,496.42 581.64,513.48" class="edge"/><polygon class="arrow" points="585.24,513.32 581.72,523.64 578.03,513.37"/></g>
+    <g class="gray"><path d="M513.3,596.39 C506.34,599.77 499.08,603.3 491.65,606.91" class="edge-bg"/><path d="M513.3,596.39 C506.34,599.77 499.08,603.3 491.65,606.91" class="edge"/><polygon class="arrow" points="493.38,610.08 482.54,611.34 490.23,603.59"/></g>
+    <g class="gray"><path d="M361.02,477.47 C362.53,488.01 364.13,499.18 365.66,509.8" class="edge-bg"/><path d="M361.02,477.47 C362.53,488.01 364.13,499.18 365.66,509.8" class="edge"/><polygon class="arrow" points="369.22,509.24 367.11,519.95 362.08,510.26"/></g>
+    <g class="gray"><path d="M337.47,723.35 C338.69,733.56 340.03,744.76 341.31,755.45" class="edge-bg"/><path d="M337.47,723.35 C338.69,733.56 340.03,744.76 341.31,755.45" class="edge"/><polygon class="arrow" points="344.89,755.02 342.53,765.67 337.73,755.87"/></g>
+    <g class="gray"><path d="M414.15,600.25 C426.14,613.68 437.7,629.79 444,647.01 455.61,678.73 458.4,692.46 444,723.01 437.27,737.29 426.6,749.88 414.75,760.61" class="edge-bg"/><path d="M414.15,600.25 C426.14,613.68 437.7,629.79 444,647.01 455.61,678.73 458.4,692.46 444,723.01 437.27,737.29 426.6,749.88 414.75,760.61" class="edge"/><polygon class="arrow" points="417.33,763.15 407.12,767.01 412.69,757.63"/></g>
+    <g class="gray"><path d="M347,858 C347,863.9 347,869.87 347,875.69" class="edge-bg"/><path d="M347,858 C347,863.9 347,869.87 347,875.69" class="edge"/><polygon class="arrow" points="350.6,875.6 347,885.9 343.39,875.6"/></g>
+    <g class="gray"><path d="M684.99,617.67 C701.73,626.55 718.78,635.6 734.69,644.04" class="edge-bg"/><path d="M684.99,617.67 C701.73,626.55 718.78,635.6 734.69,644.04" class="edge"/><polygon class="arrow" points="736.02,640.66 743.43,648.68 732.64,647.03"/></g>
+    <g class="gray"><path d="M810,719.22 C810,730.59 810,743.52 810,755.78" class="edge-bg"/><path d="M810,719.22 C810,730.59 810,743.52 810,755.78" class="edge"/><polygon class="arrow" points="813.6,755.48 810,765.78 806.39,755.48"/></g>
+    <g class="gray"><path d="M810.28,838.51 C810.38,850.06 810.49,863.24 810.6,875.69" class="edge-bg"/><path d="M810.28,838.51 C810.38,850.06 810.49,863.24 810.6,875.69" class="edge"/><polygon class="arrow" points="814.2,875.57 810.68,885.9 806.99,875.63"/></g>
+    <g class="gray"><path d="M811,958.11 C811,985.06 811,1023.46 811,1053.66" class="edge-bg"/><path d="M811,958.11 C811,985.06 811,1023.46 811,1053.66" class="edge"/><polygon class="arrow" points="814.6,1053.51 811,1063.81 807.39,1053.51"/></g>
+    <rect fill="var(--cluster)" x="385.5" y="12" width="110" height="34" rx="8"/><text x="440.5" y="34.6" class="head">block x N</text>
+    <rect fill="var(--cluster)" x="256.5" y="320" width="182" height="34" rx="8"/><text x="347.5" y="342.6" class="head">MoE feed-forward</text>
+    <g class="blue"><rect class="node" x="15" y="200.5" width="146" height="68" rx="14"/><circle class="well" cx="46" cy="234.5" r="20"/><use xlink:href="#i-doc" transform="translate(32.8,221.3) scale(.55)"/><text x="109" y="240.5" class="main">char ids</text></g>
+    <g class="violet"><rect class="node" x="-0" y="393.5" width="176" height="68" rx="14"/><circle class="well" cx="31" cy="427.5" r="20"/><use xlink:href="#i-graph" transform="translate(17.8,414.3) scale(.55)"/><text x="109" y="433.5" class="main">embedding</text></g>
+    <g class="blue"><rect class="node" x="466.5" y="70" width="167" height="68" rx="14"/><circle class="well" cx="497.5" cy="104" r="20"/><use xlink:href="#i-doc" transform="translate(484.3,90.8) scale(.55)"/><text x="571" y="110" class="main">RMSNorm</text></g>
+    <g class="violet"><rect class="node" x="435" y="185" width="230" height="99" rx="14"/><circle class="well" cx="466" cy="234.5" r="20"/><use xlink:href="#i-chip" transform="translate(452.8,221.3) scale(.55)"/><text x="571" y="217.5" class="main">multi-head causal</text><text x="571" y="240.5" class="main">attention</text><text x="571" y="263.5" class="sub">RoPE on Q and K</text></g>
+    <g class="blue"><rect class="node" x="499.5" y="393.5" width="163" height="68" rx="14"/><circle class="well" cx="530.5" cy="427.5" r="20"/><use xlink:href="#i-stack" transform="translate(517.3,414.3) scale(.55)"/><text x="602" y="433.5" class="main">+ residual</text></g>
+    <g class="blue"><rect class="node" x="498.5" y="528" width="167" height="68" rx="14"/><circle class="well" cx="529.5" cy="562" r="20"/><use xlink:href="#i-stack" transform="translate(516.3,548.8) scale(.55)"/><text x="603" y="568" class="main">RMSNorm</text></g>
+    <g class="blue"><rect class="node" x="249.5" y="378" width="209" height="99" rx="14"/><circle class="well" cx="280.5" cy="427.5" r="20"/><use xlink:href="#i-filter" transform="translate(267.3,414.3) scale(.55)"/><text x="375" y="410.5" class="main">linear router</text><text x="375" y="433.5" class="sub">softmax, top-2,</text><text x="375" y="456.5" class="sub">renormalize</text></g>
+    <g class="blue"><rect class="node" x="287" y="524" width="172" height="76" rx="14"/><circle class="well" cx="318" cy="562" r="20"/><use xlink:href="#i-stack" transform="translate(304.8,548.8) scale(.55)"/><text x="394" y="556.5" class="main">experts 1..E</text><text x="394" y="579.5" class="sub">SwiGLU</text></g>
+    <g class="blue"><rect class="node" x="235.5" y="647.01" width="195" height="76" rx="14"/><circle class="well" cx="266.5" cy="685.01" r="20"/><use xlink:href="#i-doc" transform="translate(253.3,671.81) scale(.55)"/><text x="354" y="679.51" class="main">shared expert</text><text x="354" y="702.51" class="sub">always on</text></g>
+    <g class="green"><rect class="node" x="247.5" y="770.01" width="199" height="68" rx="14"/><circle class="well" cx="278.5" cy="804.01" r="20"/><use xlink:href="#i-check" transform="translate(265.3,790.81) scale(.55)"/><text x="368" y="810.01" class="main">weighted sum</text></g>
+    <g class="green"><rect class="node" x="265.5" y="890" width="163" height="68" rx="14"/><circle class="well" cx="296.5" cy="924" r="20"/><use xlink:href="#i-check" transform="translate(283.3,910.8) scale(.55)"/><text x="368" y="930" class="main">+ residual</text></g>
+    <g class="green"><rect class="node" x="705" y="651.01" width="210" height="68" rx="14"/><circle class="well" cx="736" cy="685.01" r="20"/><use xlink:href="#i-check" transform="translate(722.8,671.81) scale(.55)"/><text x="831" y="691.01" class="main">final RMSNorm</text></g>
+    <g class="blue"><rect class="node" x="734.5" y="770.01" width="151" height="68" rx="14"/><circle class="well" cx="765.5" cy="804.01" r="20"/><use xlink:href="#i-stack" transform="translate(752.3,790.81) scale(.55)"/><text x="831" y="810.01" class="main">LM head</text></g>
+    <g class="violet"><rect class="node" x="705" y="890" width="212" height="68" rx="14"/><circle class="well" cx="736" cy="924" r="20"/><use xlink:href="#i-tune" transform="translate(722.8,910.8) scale(.55)"/><text x="832" y="930" class="main">next-char logits</text></g>
+    <g class="green"><rect class="node" x="725.5" y="1068" width="171" height="68" rx="14"/><circle class="well" cx="756.5" cy="1102" r="20"/><use xlink:href="#i-check" transform="translate(743.3,1088.8) scale(.55)"/><text x="832" y="1108" class="main">generation</text></g>
+    <g class="gray"><rect class="pill" x="815" y="990" width="124" height="51" rx="10"/><text x="877" y="1010.6" class="badge">softmax(z/T),</text><text x="877" y="1031.6" class="badge">sample</text></g>
+  </g>
+</svg>

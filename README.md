@@ -1,4 +1,4 @@
-# llama4-moe-mini
+# A Llama 4–style mixture of experts in NumPy
 
 A tiny Llama-4-style mixture-of-experts language model, pre-trained from scratch in pure NumPy — every forward **and backward** pass written by hand, no autograd, no framework.
 
@@ -30,45 +30,28 @@ Shall I on atoloror s'd son alnd nyte, / And ind; ...
 Shall I oh ,pseonti t!e tham askghyxorigate lts ...
 ```
 
-That sweep is the point about sampling made concrete. If the model always picked the argmax token, output would be repetitive — so tokens are *sampled*, and temperature rescales the logits before softmax: `P_i = exp(z_i/T) / Σ exp(z_j/T)`. Low T concentrates probability on the top token; high T flattens the distribution. `temperature_demo.py` shows the same effect as pure math on one logit vector, with entropies.
+That sweep is the point about sampling made concrete. If the model always picked the argmax token, output would be repetitive — so tokens are *sampled*, and temperature rescales the logits before softmax: $`P_i=\frac{\exp(z_i/T)}{\sum_j\exp(z_j/T)}`$. Low T concentrates probability on the top token; high T flattens the distribution. `temperature_demo.py` shows the same effect as pure math on one logit vector, with entropies.
 
 ## Code map
 
 | Path | Responsibility |
 |---|---|
-| `llama4_mini/tokenizer.py` | character-level tokenizer (every distinct char is a token) |
-| `llama4_mini/layers.py` | `Linear`, `Embedding`, `RMSNorm` — forward + hand-derived backward |
-| `llama4_mini/rope.py` | rotary positional embeddings; backward = rotation by the negated angle |
-| `llama4_mini/attention.py` | multi-head causal self-attention with RoPE; softmax-Jacobian backward |
-| `llama4_mini/moe.py` | SwiGLU experts, linear router, top-2 renormalized gating + always-on shared expert, utilization stats |
-| `llama4_mini/model.py` | pre-norm blocks with residuals, cross-entropy loss + full backward chain, temperature/top-k sampling, npz checkpointing |
-| `llama4_mini/optim.py` | AdamW over `(name, value, grad)` parameter triples |
-| `train.py` | pre-training loop on `data/corpus.txt` (public-domain Shakespeare sonnets) |
-| `generate.py` | sampling CLI; `--sweep` shows one prompt at three temperatures |
-| `temperature_demo.py` | standalone softmax-temperature math demo (no checkpoint needed) |
-| `tests/test_gradcheck.py` | finite-difference verification of every backward pass; top-2 gate invariants |
-| `tests/test_training.py` | a short run must actually learn; greedy decoding must be deterministic |
+| [`llama4_mini/tokenizer.py`](llama4_mini/tokenizer.py) | character-level tokenizer (every distinct char is a token) |
+| [`llama4_mini/layers.py`](llama4_mini/layers.py) | `Linear`, `Embedding`, `RMSNorm` — forward + hand-derived backward |
+| [`llama4_mini/rope.py`](llama4_mini/rope.py) | rotary positional embeddings; backward = rotation by the negated angle |
+| [`llama4_mini/attention.py`](llama4_mini/attention.py) | multi-head causal self-attention with RoPE; softmax-Jacobian backward |
+| [`llama4_mini/moe.py`](llama4_mini/moe.py) | SwiGLU experts, linear router, top-2 renormalized gating + always-on shared expert, utilization stats |
+| [`llama4_mini/model.py`](llama4_mini/model.py) | pre-norm blocks with residuals, cross-entropy loss + full backward chain, temperature/top-k sampling, npz checkpointing |
+| [`llama4_mini/optim.py`](llama4_mini/optim.py) | AdamW over `(name, value, grad)` parameter triples |
+| [`train.py`](train.py) | pre-training loop on `data/corpus.txt` (public-domain Shakespeare sonnets) |
+| [`generate.py`](generate.py) | sampling CLI; `--sweep` shows one prompt at three temperatures |
+| [`temperature_demo.py`](temperature_demo.py) | standalone softmax-temperature math demo (no checkpoint needed) |
+| [`tests/test_gradcheck.py`](tests/test_gradcheck.py) | finite-difference verification of every backward pass; top-2 gate invariants |
+| [`tests/test_training.py`](tests/test_training.py) | a short run must actually learn; greedy decoding must be deterministic |
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    IDX[char ids] --> EMB[embedding]
-    EMB --> B1
-    subgraph B1[block x N]
-        direction TB
-        RN1[RMSNorm] --> ATT[multi-head causal attention<br/>RoPE on Q and K] --> R1((+ residual))
-        R1 --> RN2[RMSNorm] --> MOE
-        subgraph MOE[MoE feed-forward]
-            RTR[linear router<br/>softmax, top-2, renormalize] --> EX[experts 1..E<br/>SwiGLU]
-            SH[shared expert<br/>always on] --> SUM((weighted sum))
-            EX --> SUM
-        end
-        MOE --> R2((+ residual))
-    end
-    B1 --> FN[final RMSNorm] --> HEAD[LM head] --> LOGITS[next-char logits]
-    LOGITS -->|"softmax(z/T), sample"| GEN[generation]
-```
+![A Llama 4–style mixture of experts in NumPy · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
